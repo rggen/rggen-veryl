@@ -38,6 +38,7 @@ RgGen.setup_plugin :'rggen-veryl' do |plugin|
     'veryl/register/type/indirect',
     'veryl/register/type/maskable',
     'veryl/register/type/rw',
+    'veryl/register/interrupt',
     'veryl/bit_field/veryl_top',
     'veryl/bit_field/type',
     'veryl/bit_field/type/counter',

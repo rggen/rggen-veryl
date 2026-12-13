@@ -166,9 +166,16 @@ RSpec.describe 'register/veryl_top' do
           bit_field { bit_assignment lsb: 0, width: 2; type :rw; initial_value 0 }
         end
 
-        register_file do
-          name 'register_file_6'
+        register do
+          name 'register_6'
           offset_address 0x60
+          interrupt irq: ['bit_field_0']
+          bit_field { name 'bit_field_0'; bit_assignment lsb: 0, width: 1; type :rw; initial_value 0 }
+        end
+
+        register_file do
+          name 'register_file_7'
+          offset_address 0x70
           size [2, 2]
           register_file do
             name 'register_file_0'
@@ -183,8 +190,8 @@ RSpec.describe 'register/veryl_top' do
         end
 
         register_file do
-          name 'register_file_7'
-          offset_address 0xA0
+          name 'register_file_8'
+          offset_address 0xB0
           size [2, step: 32]
           register_file do
             name 'register_file_0'
@@ -561,6 +568,61 @@ RSpec.describe 'register/veryl_top' do
       VERYL
 
       expect(registers[6]).to generate_code(:register_file, :top_down, <<~'VERYL')
+        :g_register_6 {
+          inst bit_field_if: rggen::rggen_bit_field_if#(WIDTH: 32);
+          inst u_register: rggen::rggen_default_register #(
+            READABLE:       true,
+            WRITABLE:       true,
+            ADDRESS_WIDTH:  8,
+            OFFSET_ADDRESS: 8'h60,
+            BUS_WIDTH:      32,
+            DATA_WIDTH:     32,
+            VALUE_WIDTH:    32,
+            VALID_BITS:     32'h00000001
+          )(
+            i_clk:        i_clk,
+            i_rst:        i_rst,
+            register_if:  register_if[13],
+            bit_field_if: bit_field_if
+          );
+          inst u_irq: rggen::rggen_interrupt #(
+            WIDTH      : 32,
+            SOURCE_BITS: 32'h00000001
+          )(
+            i_clk   : i_clk,
+            i_rst   : i_rst,
+            i_source: bit_field_if.value,
+            o_irq   : o_register_6_irq
+          );
+          :g_bit_field_0 {
+            const INITIAL_VALUE: bit = 1'h0;
+            inst bit_field_sub_if: rggen::rggen_bit_field_if#(WIDTH: 1);
+            always_comb {
+              bit_field_sub_if.read_valid = bit_field_if.read_valid;
+              bit_field_sub_if.write_valid = bit_field_if.write_valid;
+              bit_field_sub_if.mask = bit_field_if.mask[0+:1];
+              bit_field_sub_if.write_data = bit_field_if.write_data[0+:1];
+              bit_field_if.read_data[0+:1] = bit_field_sub_if.read_data;
+              bit_field_if.value[0+:1] = bit_field_sub_if.value;
+            }
+            inst u_bit_field: rggen::rggen_bit_field #(
+              WIDTH:          1,
+              INITIAL_VALUE:  INITIAL_VALUE,
+              SW_WRITE_ONCE:  false,
+              TRIGGER:        false
+            )(
+              i_clk:            i_clk,
+              i_rst:            i_rst,
+              bit_field_if:     bit_field_sub_if,
+              o_write_trigger:  _,
+              o_read_trigger:   _,
+              o_value:          o_register_6_bit_field_0
+            );
+          }
+        }
+      VERYL
+
+      expect(registers[7]).to generate_code(:register_file, :top_down, <<~'VERYL')
         :g_register_0 {
           for k in 0..2 :g {
             for l in 0..2 :g {
@@ -569,7 +631,7 @@ RSpec.describe 'register/veryl_top' do
                 READABLE:       true,
                 WRITABLE:       true,
                 ADDRESS_WIDTH:  8,
-                OFFSET_ADDRESS: 8'h60+(16*(2*i+j) as 8)+(4*(2*k+l) as 8),
+                OFFSET_ADDRESS: 8'h70+(16*(2*i+j) as 8)+(4*(2*k+l) as 8),
                 BUS_WIDTH:      32,
                 DATA_WIDTH:     32,
                 VALUE_WIDTH:    32,
@@ -577,7 +639,7 @@ RSpec.describe 'register/veryl_top' do
               )(
                 i_clk:        i_clk,
                 i_rst:        i_rst,
-                register_if:  register_if[13+4*(2*i+j)+2*k+l],
+                register_if:  register_if[14+4*(2*i+j)+2*k+l],
                 bit_field_if: bit_field_if
               );
               :g_bit_field_0 {
@@ -602,7 +664,7 @@ RSpec.describe 'register/veryl_top' do
                   bit_field_if:     bit_field_sub_if,
                   o_write_trigger:  _,
                   o_read_trigger:   _,
-                  o_value:          o_register_file_6_register_file_0_register_0_bit_field_0[i][j][k][l]
+                  o_value:          o_register_file_7_register_file_0_register_0_bit_field_0[i][j][k][l]
                 );
               }
             }
@@ -610,7 +672,7 @@ RSpec.describe 'register/veryl_top' do
         }
       VERYL
 
-      expect(registers[7]).to generate_code(:register_file, :top_down, <<~'VERYL')
+      expect(registers[8]).to generate_code(:register_file, :top_down, <<~'VERYL')
         :g_register_0 {
           for j in 0..2 :g {
             inst bit_field_if: rggen::rggen_bit_field_if#(WIDTH: 32);
@@ -618,7 +680,7 @@ RSpec.describe 'register/veryl_top' do
               READABLE:       true,
               WRITABLE:       true,
               ADDRESS_WIDTH:  8,
-              OFFSET_ADDRESS: 8'ha0+(32*i as 8)+(8*j as 8),
+              OFFSET_ADDRESS: 8'hb0+(32*i as 8)+(8*j as 8),
               BUS_WIDTH:      32,
               DATA_WIDTH:     32,
               VALUE_WIDTH:    32,
@@ -626,7 +688,7 @@ RSpec.describe 'register/veryl_top' do
             )(
               i_clk:        i_clk,
               i_rst:        i_rst,
-              register_if:  register_if[29+2*i+j],
+              register_if:  register_if[30+2*i+j],
               bit_field_if: bit_field_if
             );
             :g_bit_field_0 {
@@ -651,7 +713,7 @@ RSpec.describe 'register/veryl_top' do
                 bit_field_if:     bit_field_sub_if,
                 o_write_trigger:  _,
                 o_read_trigger:   _,
-                o_value:          o_register_file_7_register_file_0_register_0_bit_field_0[i][j]
+                o_value:          o_register_file_8_register_file_0_register_0_bit_field_0[i][j]
               );
             }
           }
